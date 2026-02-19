@@ -3,36 +3,360 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Your Cart</title>
+  <title>Shopping Cart - Amazon Clone</title>
   <link rel="stylesheet" href="style.css" />
+  <style>
+    .cart-container {
+      display: grid;
+      grid-template-columns: 1fr 350px;
+      gap: 20px;
+      padding: 20px;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .cart-items {
+      background: white;
+      border-radius: 8px;
+      padding: 20px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    }
+
+    .cart-item {
+      display: grid;
+      grid-template-columns: 120px 1fr auto;
+      gap: 20px;
+      align-items: center;
+      padding: 15px;
+      border-bottom: 1px solid #eee;
+      background: white;
+      border-radius: 4px;
+      margin-bottom: 10px;
+      transition: transform 0.3s ease;
+    }
+
+    .cart-item:hover {
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+      transform: translateX(5px);
+    }
+
+    .cart-item img {
+      width: 120px;
+      height: 120px;
+      object-fit: contain;
+      border-radius: 4px;
+      background: #f5f5f5;
+    }
+
+    .cart-item-details h3 {
+      margin: 0 0 8px 0;
+      font-size: 15px;
+      color: #333;
+    }
+
+    .cart-item-details p {
+      color: #666;
+      font-size: 13px;
+      margin: 5px 0;
+    }
+
+    .cart-item-price {
+      font-size: 18px;
+      font-weight: 700;
+      color: #b12704;
+    }
+
+    .quantity-control {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      background: #f5f5f5;
+      border-radius: 4px;
+      padding: 5px;
+    }
+
+    .quantity-control button {
+      width: 30px;
+      height: 30px;
+      padding: 0;
+      background: #fff;
+      border: 1px solid #ddd;
+      cursor: pointer;
+      font-weight: bold;
+      color: #333;
+    }
+
+    .quantity-control button:hover {
+      background: #ff9900;
+      color: white;
+      border-color: #ff9900;
+    }
+
+    .quantity-control input {
+      width: 40px;
+      text-align: center;
+      border: none;
+      background: transparent;
+      font-weight: bold;
+    }
+
+    .remove-btn {
+      background: #e74c3c;
+      color: white;
+      border: none;
+      padding: 8px 15px;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 12px;
+      transition: background 0.3s ease;
+    }
+
+    .remove-btn:hover {
+      background: #c0392b;
+    }
+
+    .cart-summary {
+      background: white;
+      border-radius: 8px;
+      padding: 20px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+      height: fit-content;
+      position: sticky;
+      top: 20px;
+    }
+
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      font-size: 14px;
+    }
+
+    .summary-row.total {
+      border-top: 2px solid #eee;
+      padding-top: 12px;
+      font-size: 18px;
+      font-weight: 700;
+      color: #b12704;
+    }
+
+    .checkout-btn {
+      width: 100%;
+      padding: 12px;
+      background: linear-gradient(135deg, #ff9900 0%, #e67e22 100%);
+      border: 1px solid #ff8c00;
+      color: white;
+      cursor: pointer;
+      border-radius: 4px;
+      font-weight: 600;
+      font-size: 16px;
+      margin-top: 15px;
+      transition: all 0.3s ease;
+    }
+
+    .checkout-btn:hover {
+      background: linear-gradient(135deg, #ff8800 0%, #d66e12 100%);
+      box-shadow: 0 4px 12px rgba(255, 153, 0, 0.4);
+    }
+
+    .empty-cart {
+      background: white;
+      border-radius: 8px;
+      padding: 60px 20px;
+      text-align: center;
+      grid-column: 1/-1;
+    }
+
+    .empty-cart h2 {
+      color: #333;
+      margin-bottom: 10px;
+    }
+
+    .empty-cart p {
+      color: #666;
+      margin-bottom: 20px;
+    }
+
+    .continue-shopping {
+      background: linear-gradient(135deg, #ff9900 0%, #e67e22 100%);
+      color: white;
+      padding: 12px 30px;
+      border-radius: 4px;
+      text-decoration: none;
+      display: inline-block;
+      font-weight: 600;
+      transition: all 0.3s ease;
+    }
+
+    .continue-shopping:hover {
+      background: linear-gradient(135deg, #ff8800 0%, #d66e12 100%);
+    }
+
+    @media (max-width: 768px) {
+      .cart-container {
+        grid-template-columns: 1fr;
+      }
+
+      .cart-item {
+        grid-template-columns: 80px 1fr;
+        gap: 10px;
+      }
+
+      .cart-item img {
+        width: 80px;
+        height: 80px;
+      }
+
+      .cart-summary {
+        position: static;
+      }
+
+      .remove-btn {
+        width: 100%;
+        margin-top: 10px;
+      }
+    }
+  </style>
 </head>
 <body>
+  <!-- Header/Navbar -->
   <header class="navbar">
     <div class="logo">amazon<span>.clone</span></div>
     <a href="index.html" class="cart">⬅️ Back to Shop</a>
   </header>
 
-  <main class="cart-page" id="cartItems"></main>
-  <h3 id="totalPrice"></h3>
+  <!-- Cart Container -->
+  <div class="cart-container">
+    <!-- Cart Items -->
+    <div class="cart-items" id="cartItemsContainer">
+      <!-- Items will be populated by JavaScript -->
+    </div>
+
+    <!-- Cart Summary -->
+    <div class="cart-summary">
+      <h2 style="margin-top: 0;">Order Summary</h2>
+      <div class="summary-row">
+        <span>Subtotal:</span>
+        <span id="subtotal">$0.00</span>
+      </div>
+      <div class="summary-row">
+        <span>Shipping:</span>
+        <span id="shipping">$0.00</span>
+      </div>
+      <div class="summary-row">
+        <span>Tax (10%):</span>
+        <span id="tax">$0.00</span>
+      </div>
+      <div class="summary-row total">
+        <span>Total:</span>
+        <span id="total">$0.00</span>
+      </div>
+      <button class="checkout-btn" onclick="checkout()">Proceed to Checkout</button>
+    </div>
+  </div>
 
   <script>
     const cart = JSON.parse(localStorage.getItem("cart")) || [];
-    const cartContainer = document.getElementById("cartItems");
-    const totalEl = document.getElementById("totalPrice");
-    let total = 0;
+    const cartContainer = document.getElementById("cartItemsContainer");
 
-    cart.forEach((item, i) => {
-      total += item.price;
-      cartContainer.innerHTML += `
-        <div class="product-card">
-          <img src="${item.image}" alt="Product">
-          <h3>${item.title}</h3>
-          <p>$${item.price}</p>
-        </div>
-      `;
-    });
+    function renderCart() {
+      if (cart.length === 0) {
+        cartContainer.innerHTML = `
+          <div class="empty-cart" style="grid-column: 1/-1;">
+            <h2>🛒 Your Cart is Empty</h2>
+            <p>Looks like you haven't added any items yet</p>
+            <a href="index.html" class="continue-shopping">Continue Shopping</a>
+          </div>
+        `;
+        updateSummary();
+        return;
+      }
 
-    totalEl.textContent = `Total: $${total.toFixed(2)}`;
+      cartContainer.innerHTML = "";
+      cart.forEach((item, index) => {
+        const cartItem = document.createElement("div");
+        cartItem.className = "cart-item";
+        cartItem.innerHTML = `
+          <img src="${item.image}" alt="${item.title}">
+          <div class="cart-item-details">
+            <h3>${item.title}</h3>
+            <p>${item.category ? item.category.charAt(0).toUpperCase() + item.category.slice(1) : 'Product'}</p>
+            <p class="cart-item-price">$${item.price.toFixed(2)}</p>
+          </div>
+          <div style="display: flex; flex-direction: column; gap: 10px; align-items: flex-end;">
+            <div class="quantity-control">
+              <button onclick="decreaseQty(${index})">−</button>
+              <input type="number" value="${item.quantity || 1}" readonly>
+              <button onclick="increaseQty(${index})">+</button>
+            </div>
+            <button class="remove-btn" onclick="removeItem(${index})">Remove</button>
+          </div>
+        `;
+        cartContainer.appendChild(cartItem);
+      });
+
+      updateSummary();
+    }
+
+    function increaseQty(index) {
+      cart[index].quantity = (cart[index].quantity || 1) + 1;
+      localStorage.setItem("cart", JSON.stringify(cart));
+      renderCart();
+    }
+
+    function decreaseQty(index) {
+      if ((cart[index].quantity || 1) > 1) {
+        cart[index].quantity = (cart[index].quantity || 1) - 1;
+      } else {
+        removeItem(index);
+        return;
+      }
+      localStorage.setItem("cart", JSON.stringify(cart));
+      renderCart();
+    }
+
+    function removeItem(index) {
+      cart.splice(index, 1);
+      localStorage.setItem("cart", JSON.stringify(cart));
+      renderCart();
+    }
+
+    function updateSummary() {
+      let subtotal = 0;
+      cart.forEach(item => {
+        subtotal += item.price * (item.quantity || 1);
+      });
+
+      const shipping = cart.length > 0 ? 5 : 0;
+      const tax = subtotal * 0.1;
+      const total = subtotal + shipping + tax;
+
+      document.getElementById("subtotal").textContent = `$${subtotal.toFixed(2)}`;
+      document.getElementById("shipping").textContent = `$${shipping.toFixed(2)}`;
+      document.getElementById("tax").textContent = `$${tax.toFixed(2)}`;
+      document.getElementById("total").textContent = `$${total.toFixed(2)}`;
+    }
+
+    function checkout() {
+      if (cart.length === 0) {
+        alert("Your cart is empty!");
+        return;
+      }
+      alert("Thank you for your order! 🎉\nThis is a demo checkout.\n\nTotal: $" + document.getElementById("total").textContent);
+      localStorage.removeItem("cart");
+      location.reload();
+    }
+
+    // Update cart count in navbar
+    function updateCartCount() {
+      const count = cart.reduce((sum, item) => sum + (item.quantity || 1), 0);
+      document.querySelectorAll("#cartCount").forEach(el => {
+        el.textContent = count;
+      });
+    }
+
+    renderCart();
+    updateCartCount();
   </script>
 </body>
 </html>
